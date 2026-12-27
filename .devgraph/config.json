@@ -1,0 +1,28 @@
+{
+  "baseBranch": "main",
+  "setup": "npm ci && cp apps/web/.env.example apps/web/.env && npx turbo run build --filter='@rochas-surf-school/web^...' && (cd apps/web && npx playwright install chromium)",
+  "checks": {
+    "types": "npx turbo run check-types --filter=@rochas-surf-school/web",
+    "lint": "npx turbo run lint --filter=@rochas-surf-school/web",
+    "test": "npx turbo run test --filter=@rochas-surf-school/web",
+    "e2e": "CI=true npx turbo run test:e2e --filter=@rochas-surf-school/web"
+  },
+  "context": ["CLAUDE.md"],
+  "rules": "- The spec workflow of this repository (`.specs/` and the `spec-*` skills) is run by people. Do not use those skills, and change nothing in `.specs/` except the folder this job gives you.\n- To run one test file: `cd apps/web && npx vitest run src/path/to/file.test.tsx`. The whole suite takes minutes and runs after you finish.\n- Do not run Playwright yourself. You may write or change tests in `apps/web/e2e`; they also run after you finish.\n- Everything is installed and the shared packages are built. Do not install or update packages.",
+  "language": "English",
+  "scope": ["apps/web/"],
+  "protected": [".github/", ".devgraph/", ".claude/", ".specs/changes/", ".specs/finished/", ".specs/memory/", "infra/"],
+  "spec": {
+    "dir": ".specs/engine/{id}",
+    "tasks": "tasks.md"
+  },
+  "qa": {
+    "enabled": true,
+    "mcpConfig": ".devgraph/qa-mcp.json",
+    "howToRun": "The website of this commit is already built. Start it in the background, as a command of its own: `npx next start apps/web -p 3200`. Then use the browser tools (load them first if they are deferred): open `http://localhost:3200/pt-br` with `browser_navigate`, read the page with `browser_snapshot`, use it with `browser_click` and `browser_press_key`. The site is also at `/es` and `/en`: check all three when the change shows text. Check a phone size as well (`browser_resize` to 390 x 844) when the change can be seen. Call `browser_take_screenshot` without a file name: it saves the picture with the evidence and tells you its name. Stop the server before you finish. If the browser tools do not answer, report the criteria as `not_verified`."
+  },
+  "limits": {
+    "maxUsd": 15
+  },
+  "deliver": "pr"
+}

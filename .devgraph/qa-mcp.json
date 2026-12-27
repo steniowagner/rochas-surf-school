@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "browser": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.88",
+        "--browser",
+        "chrome",
+        "--headless",
+        "--isolated",
+        "--allowed-origins",
+        "http://localhost:3200",
+        "--output-dir",
+        "${QA_EVIDENCE_DIR}"
+      ]
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LanguagePicker } from "./language-picker.component";
@@ -58,5 +59,57 @@ describe("LanguagePicker", () => {
     render(<LanguagePicker locale="en" label="Language" />);
 
     expect(screen.getByRole("link", { name: /Español/, hidden: true })).toHaveAttribute("href", "/es");
+  });
+
+  it("closes the open menu on Escape and puts the focus back on the menu button", async () => {
+    const user = userEvent.setup();
+    render(<LanguagePicker locale="pt-br" label="Language" />);
+    const button = screen.getByText("PT").closest("summary") as HTMLElement;
+    const menu = button.closest("details") as HTMLDetailsElement;
+
+    await user.click(button);
+    expect(menu.open).toBe(true);
+
+    await user.keyboard("{Escape}");
+
+    expect(menu.open, "the language menu should close on Escape").toBe(false);
+    expect(button).toHaveFocus();
+  });
+
+  it("closes the open menu on Escape pressed on a language link and moves the focus to the menu button", async () => {
+    const user = userEvent.setup();
+    render(<LanguagePicker locale="pt-br" label="Language" />);
+    const button = screen.getByText("PT").closest("summary") as HTMLElement;
+    const menu = button.closest("details") as HTMLDetailsElement;
+    const link = screen.getByRole("link", { name: /Español/ });
+
+    await user.click(button);
+    expect(menu.open).toBe(true);
+    link.focus();
+    expect(link).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+
+    expect(menu.open, "the language menu should close on Escape from a language link").toBe(false);
+    expect(button).toHaveFocus();
+  });
+
+  it("closes the open menu when clicking outside it", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <p>Page content</p>
+        <LanguagePicker locale="pt-br" label="Language" />
+      </>,
+    );
+    const button = screen.getByText("PT").closest("summary") as HTMLElement;
+    const menu = button.closest("details") as HTMLDetailsElement;
+
+    await user.click(button);
+    expect(menu.open).toBe(true);
+
+    await user.click(screen.getByText("Page content"));
+
+    expect(menu.open, "the language menu should close on a click outside it").toBe(false);
   });
 });

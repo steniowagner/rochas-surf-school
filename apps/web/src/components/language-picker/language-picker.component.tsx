@@ -8,10 +8,10 @@ import { useLanguagePicker } from "./language-picker.hook";
 import type { LanguagePickerProps } from "./language-picker.types";
 
 export function LanguagePicker({ locale, label }: LanguagePickerProps) {
-  const { options } = useLanguagePicker({ locale });
+  const { options, menuRef, handleToggle } = useLanguagePicker({ locale });
 
   return (
-    <details className="group relative">
+    <details ref={menuRef} onToggle={handleToggle} className="group relative">
       <summary
         aria-label={`${label}: ${localeNames[locale]}`}
         className="ds-text-chip flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-input-line bg-surface px-4 text-ink [&::-webkit-details-marker]:hidden"
